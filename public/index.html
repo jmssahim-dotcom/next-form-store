@@ -991,8 +991,6 @@ body{background:#f5efe4;color:#203421}
  gridObserver.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
-
-<script type="module">
 <script type="importmap">
 {
   "imports": {
@@ -1000,7 +998,9 @@ body{background:#f5efe4;color:#203421}
   }
 }
 </script>
-  (()=>{
+
+<script type="module">
+(()=>{
  const canvas=document.getElementById('nf3dCanvas'),stage=document.getElementById('nf3dStage');
  if(!canvas||!stage)return;
  const init=async()=>{
