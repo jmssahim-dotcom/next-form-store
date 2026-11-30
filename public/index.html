@@ -993,7 +993,14 @@ body{background:#f5efe4;color:#203421}
 </script>
 
 <script type="module">
-(()=>{
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://cdn.jsdelivr.net/npm/three@0.174.0/build/three.module.js"
+  }
+}
+</script>
+  (()=>{
  const canvas=document.getElementById('nf3dCanvas'),stage=document.getElementById('nf3dStage');
  if(!canvas||!stage)return;
  const init=async()=>{
