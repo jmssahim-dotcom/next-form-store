@@ -500,7 +500,7 @@ body{background:#f5efe4;color:#203421}
           <div class="nf-edition">01 — THE NEW FORM / 2026</div>
         </div>
 
-        <div class="nf-product-showcase" id="nf3dStage" aria-label="Interactive NEXT FORM bomber jacket viewer">
+        <div class="nf-product-showcase" id="nf3dStage" aria-label="Interactive NEXT FORM 3D garment viewer">
           <div class="nf-product-orbit nf-orbit-a"></div>
           <div class="nf-product-orbit nf-orbit-b"></div>
           <div class="nf-product-topline">NF / FEATURED PRODUCT <span id="nfHeroProductHint">CHOOSE IN ADMIN</span></div>
@@ -605,23 +605,20 @@ body{background:#f5efe4;color:#203421}
 
   <script>
     const KEY_PRODUCTS='nextform_products_v1', KEY_CART='nextform_cart_v1', KEY_ORDERS='nextform_orders_v1';
-    const starterProducts=[
-      {id:'nf-001',name:'Essential Oversized Tee',category:'T-Shirts',price:1490,oldPrice:1790,stock:18,sizes:['S','M','L','XL'],image:'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=85',description:'A relaxed everyday essential with a clean silhouette. Soft cotton feel, easy drape and a versatile fit. Check the garment label for care instructions.',color:'Black',featured:true,created:1},
-      {id:'nf-002',name:'Form Heavyweight Hoodie',category:'Hoodies',price:2890,oldPrice:3290,stock:12,sizes:['M','L','XL'],image:'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=900&q=85',description:'A structured, relaxed hoodie made for everyday layering. Minimal branding and an easy-to-style profile.',color:'Black',featured:true,created:2},
-      {id:'nf-003',name:'Core Utility Overshirt',category:'Shirts',price:2490,oldPrice:0,stock:8,sizes:['S','M','L','XL'],image:'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?auto=format&fit=crop&w=900&q=85',description:'A versatile overshirt with a modern, understated look. Wear it open over a tee or buttoned as a standalone piece.',color:'Stone',featured:false,created:3},
-      {id:'nf-004',name:'Structured Bomber Jacket',category:'Outerwear',price:4590,oldPrice:4990,stock:5,sizes:['M','L','XL'],image:'https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=900&q=85',description:'A clean outer layer with a confident shape. Designed to pair with your everyday wardrobe.',color:'Black',featured:true,created:4}
-    ];
+    // No demo products: the catalogue is loaded from the API only.
+    // products starts empty and shows a loading state until then.
+    let productsLoaded=false, productsError='';
     const money=n=>'৳'+Number(n||0).toLocaleString('en-BD');
     const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
-    let products=read(KEY_PRODUCTS,null);if(!Array.isArray(products)||!products.length){products=starterProducts;write(KEY_PRODUCTS,products)}
+    let products=(()=>{const cached=read(KEY_PRODUCTS,null);if(!Array.isArray(cached)||!cached.length)return[];const demoIds=['nf-001','nf-002','nf-003','nf-004'];if(cached.every(p=>demoIds.includes(p.id)))return[];return cached})();
     let cart=read(KEY_CART,[]),orders=read(KEY_ORDERS,[]),activeCategory='All',selectedProductSize={},heroProductId='',heroModelUrl='';
     function write(key,val){localStorage.setItem(key,JSON.stringify(val))}
     function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
      function productCard(p){const noModel=p.imageNoModel&&p.imageNoModel!==p.image;return `<article class="product-card"><div class="product-image" data-open-product="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)} on model" loading="lazy" onerror="this.style.opacity='.15'">${noModel?`<img class="product-no-model-image" src="${escapeHtml(p.imageNoModel)}" alt="${escapeHtml(p.name)} product only" loading="lazy" onerror="this.style.display='none'">`:''}<span class="tag">${p.stock>0?(p.featured?'Featured':'Available'):'Sold out'}</span><button class="quick-add" data-quick-add="${escapeHtml(p.id)}" ${p.stock<=0?'disabled':''}>${p.stock>0?'Quick view +':'Unavailable'}</button></div><div class="product-meta"><div class="product-meta-top"><div><h3>${escapeHtml(p.name)}</h3><div class="product-category">${escapeHtml(p.category)}</div></div><div class="price">${money(p.price)}${p.oldPrice>p.price?`<span class="old-price">${money(p.oldPrice)}</span>`:''}</div></div></div></article>`}
-    function renderHeroProduct(){const hero=products.find(p=>p.id===heroProductId)||products.filter(p=>p.featured===true&&p.stock>0).sort((a,b)=>(b.created||0)-(a.created||0))[0]||products[0];const image=document.getElementById('nfJacketFrame'),caption=document.getElementById('nfProductCaption'),hint=document.getElementById('nfHeroProductHint'),canvas=document.getElementById('nf3dCanvas');if(!image)return;if(hero){image.src=hero.imageNoModel||hero.image;image.alt=hero.name+' product photo';if(caption)caption.innerHTML=`NEXT FORM <small>${escapeHtml(hero.name.toUpperCase())}</small>`;if(hint)hint.textContent=heroProductId?'ADMIN SELECTED PRODUCT':'LATEST FEATURED PRODUCT'}else{if(caption)caption.innerHTML='NEXT FORM <small>FEATURED PRODUCT</small>';if(hint)hint.textContent='CHOOSE IN ADMIN'}if(canvas)canvas.dataset.modelUrl=heroModelUrl;window.nfHero3d?.setModel(heroModelUrl)}
+    function renderHeroProduct(){const hero=products.find(p=>p.id===heroProductId)||products.filter(p=>p.featured===true&&p.stock>0).sort((a,b)=>(b.created||0)-(a.created||0))[0]||products[0];const image=document.getElementById('nfJacketFrame'),caption=document.getElementById('nfProductCaption'),hint=document.getElementById('nfHeroProductHint'),canvas=document.getElementById('nf3dCanvas');if(!image)return;if(hero){image.src=hero.imageNoModel||hero.image;image.alt=hero.name+' product photo';if(caption)caption.innerHTML=`NEXT FORM <small>${escapeHtml(hero.name.toUpperCase())}</small>`;if(hint)hint.textContent=heroProductId?'ADMIN SELECTED PRODUCT':'LATEST FEATURED PRODUCT'}else{if(caption)caption.innerHTML='NEXT FORM <small>FEATURED PRODUCT</small>';if(hint)hint.textContent=productsError?'PRODUCTS UNAVAILABLE':(!productsLoaded?'LOADING…':'CHOOSE IN ADMIN')}if(canvas)canvas.dataset.modelUrl=heroModelUrl;window.nfHero3d?.setModel(heroModelUrl)}
     function renderFeaturedProducts(){const featured=products.filter(p=>p.featured===true&&p.stock>0).sort((a,b)=>(b.created||0)-(a.created||0));const section=document.getElementById('featuredSection'),grid=document.getElementById('featuredGrid');section.classList.toggle('hidden',featured.length===0);grid.innerHTML=featured.length?featured.map(productCard).join(''):''}
-    function renderProducts(){const q=document.getElementById('searchInput').value.trim().toLowerCase(),sort=document.getElementById('sortSelect').value;let list=products.filter(p=>(activeCategory==='All'||p.category===activeCategory)&&(!q||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(q)));if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='new')list.sort((a,b)=>(b.created||0)-(a.created||0));if(sort==='featured')list.sort((a,b)=>(b.featured===true)-(a.featured===true));const grid=document.getElementById('productGrid');grid.innerHTML=list.length?list.map(productCard).join(''):'<div class="empty-state">No pieces found. Try another search or category.</div>';renderFeaturedProducts();renderHeroProduct();}
+    function renderProducts(){if(!productsLoaded){const grid=document.getElementById('productGrid');if(grid)grid.innerHTML=productsError?'<div class="empty-state">Products could not be loaded. Please refresh the page.</div>':'<div class="empty-state">Loading the collection…</div>';const section=document.getElementById('featuredSection');if(section)section.classList.add('hidden');renderHeroProduct();return}const q=document.getElementById('searchInput').value.trim().toLowerCase(),sort=document.getElementById('sortSelect').value;let list=products.filter(p=>(activeCategory==='All'||p.category===activeCategory)&&(!q||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(q)));if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='new')list.sort((a,b)=>(b.created||0)-(a.created||0));if(sort==='featured')list.sort((a,b)=>(b.featured===true)-(a.featured===true));const grid=document.getElementById('productGrid');grid.innerHTML=list.length?list.map(productCard).join(''):'<div class="empty-state">No pieces found. Try another search or category.</div>';renderFeaturedProducts();renderHeroProduct();}
     function setCategory(cat){activeCategory=cat;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.category===cat));renderProducts()}
     function openProduct(id){
       const p=products.find(x=>x.id===id);if(!p)return;
@@ -799,7 +796,7 @@ body{background:#f5efe4;color:#203421}
       }catch(error){toast(error.message)}
       finally{button.disabled=false;button.textContent='Save social links'}
     });
-    async function nfLoadProducts(){const response=await fetch('/api/products');if(!response.ok)throw new Error('Product API is not ready.');products=await response.json();renderProducts();try{const settings=await fetch('/api/hero-product');if(settings.ok){const data=await settings.json();heroProductId=data.productId||'';heroModelUrl=data.modelUrl||'';renderHeroProduct()}}catch(error){console.warn('Homepage showroom setting unavailable:',error.message)}}
+    async function nfLoadProducts(){try{const response=await fetch('/api/products');if(!response.ok)throw new Error('Product API is not ready.');products=await response.json();productsLoaded=true;write(KEY_PRODUCTS,products);renderProducts()}catch(error){productsError=error.message||'Product API is not ready.';productsLoaded=false;renderProducts();return}try{const settings=await fetch('/api/hero-product');if(settings.ok){const data=await settings.json();heroProductId=data.productId||'';heroModelUrl=data.modelUrl||'';renderHeroProduct()}}catch(error){console.warn('Homepage showroom setting unavailable:',error.message)}}
     async function nfLoadAdminData(){
       orders=await nfApi('/api/admin/orders');
       const p=await nfApi('/api/products');products=p;try{const setting=await nfApi('/api/admin/hero-product');heroProductId=setting.productId||'';heroModelUrl=setting.modelUrl||''}catch(error){heroProductId='';heroModelUrl='';console.warn('Homepage showroom setting unavailable:',error.message)}renderProducts();renderAdmin();renderHeroProductOptions();
@@ -864,8 +861,8 @@ body{background:#f5efe4;color:#203421}
         const response=await fetch('/api/config');if(!response.ok)throw new Error('API unavailable');nfConfig=await response.json();nfUpdateWhatsApp();await nfLoadPublicSocialLinks();
         const onlineOption=document.querySelector('#buyerPayment option[value="sslcommerz"]');if(onlineOption&&!nfConfig.onlinePaymentConfigured){onlineOption.disabled=true;onlineOption.textContent='Online payment (being configured)';document.getElementById('buyerPayment').value='cod';}
         if(nfConfig.backendReady){await nfLoadProducts();}
-        else{toast('Backend setup is still required before live orders and admin sign-in can work.');}
-      }catch(err){console.warn('NEXT FORM backend not connected:',err.message);nfConfig={backendReady:false,whatsappPhone:''};nfUpdateWhatsApp();}
+        else{productsError='Backend setup is still required before live orders and admin sign-in can work.';renderProducts();toast('Backend setup is still required before live orders and admin sign-in can work.');}
+      }catch(err){console.warn('NEXT FORM backend not connected:',err.message);nfConfig={backendReady:false,whatsappPhone:''};nfUpdateWhatsApp();productsError='The store backend is not connected. Please refresh the page.';renderProducts();}
       const payment=new URLSearchParams(location.search).get('payment');if(payment){if(payment==='success'){cart=[];write(KEY_CART,cart);renderCartCount();try{await nfLoadProducts()}catch{}}const message=payment==='success'?'Payment validated. Thank you for shopping with NEXT FORM.':payment==='review'?'Payment received and placed under manual verification.':payment==='failed'?'Payment failed. You can try again.':payment==='cancelled'?'Payment was cancelled.':'Payment is not confirmed yet. Please contact the store.';toast(message);history.replaceState({},'',location.pathname)}
     }
 
@@ -1017,23 +1014,36 @@ body{background:#f5efe4;color:#203421}
    const ground=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.1,.12,64),new THREE.MeshStandardMaterial({color:0xd8c29c,metalness:.22,roughness:.36}));ground.position.y=-1.27;scene.add(ground);
    const edge=new THREE.Mesh(new THREE.TorusGeometry(1.04,.012,8,72),new THREE.MeshStandardMaterial({color:0xd8b26e,metalness:.6,roughness:.28}));edge.rotation.x=Math.PI/2;edge.position.y=-1.19;scene.add(edge);
    const garment=new THREE.Group();scene.add(garment);let customRoot=null,currentUrl='',dragging=false,lastX=0,frame=0;
-   const cloth=new THREE.MeshStandardMaterial({color:0xe9dfcc,roughness:.83,side:THREE.DoubleSide});
-   const seam=new THREE.MeshStandardMaterial({color:0xcbbb9e,roughness:.9,side:THREE.DoubleSide});
+   const knit=new THREE.MeshStandardMaterial({color:0x161616,roughness:.95,side:THREE.DoubleSide});
+   const knitDark=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.95,side:THREE.DoubleSide});
+   const rib=new THREE.MeshStandardMaterial({color:0x232323,roughness:.9,side:THREE.DoubleSide});
+   const buttonMat=new THREE.MeshStandardMaterial({color:0x3d3d3d,roughness:.45,metalness:.15});
    function polygon(points,material,z=0,depth=.1){const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025});geo.translate(0,0,-depth/2);const m=new THREE.Mesh(geo,material);m.position.z=z;garment.add(m);return m}
-   function textLogo(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.clearRect(0,0,256,128);x.fillStyle='#18351d';x.font='bold 76px Georgia';x.fillText('NF',22,88);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const mark=new THREE.Mesh(new THREE.PlaneGeometry(.27,.13),new THREE.MeshBasicMaterial({map,transparent:true,side:THREE.DoubleSide}));mark.position.set(-.35,.02,.163);garment.add(mark)}
-   function makeDefault(){garment.clear();customRoot=null;
-    polygon([[-.61,-1.03],[.61,-1.03],[.6,.27],[.76,.67],[.48,.91],[.2,.86],[.12,.7],[-.12,.7],[-.2,.86],[-.48,.91],[-.76,.67],[-.6,.27]],cloth,0,.27);
-    polygon([[-.68,.7],[-.94,.52],[-.83,.04],[-.54,.12],[-.48,.61]],cloth,0,.22);
-    polygon([[.68,.7],[.94,.52],[.83,.04],[.54,.12],[.48,.61]],cloth,0,.22);
-    polygon([[-.17,.78],[0,.53],[.17,.78],[.08,.69],[0,.58],[-.08,.69]],seam,.151,.015);
-    polygon([[-.035,.55],[.035,.55],[.035,-.94],[-.035,-.94]],seam,.151,.016);
-    for(let y=.36;y>-.83;y-=.24){const b=new THREE.Mesh(new THREE.SphereGeometry(.025,12,10),new THREE.MeshStandardMaterial({color:0xb49c73,roughness:.6}));b.position.set(0,y,.18);b.scale.z=.4;garment.add(b)}
-    const hem=new THREE.Mesh(new THREE.BoxGeometry(1.17,.035,.285),seam);hem.position.set(0,-.96,0);garment.add(hem);
-    for(const side of [-1,1]){const cuff=new THREE.Mesh(new THREE.BoxGeometry(.32,.045,.23),seam);cuff.position.set(side*.69,.11,0);cuff.rotation.z=side*-.17;garment.add(cuff)}
+   function textLogo(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.clearRect(0,0,256,128);x.fillStyle='#f5f5f5';x.font='bold 76px Georgia';x.fillText('NF',22,88);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const mark=new THREE.Mesh(new THREE.PlaneGeometry(.27,.13),new THREE.MeshBasicMaterial({map,transparent:true,side:THREE.DoubleSide}));mark.position.set(-.36,.14,.185);garment.add(mark)}
+   function makeBlackHenley(){garment.clear();customRoot=null;
+    // Procedural black ribbed Henley sweater (the real product) — long
+    // sleeves, Henley collar, short 3-button placket, white NF logo.
+    // Coordinates match the old placeholder's framing (y -1.0..0.82), so
+    // the whole sweater fits the hero canvas with its hem above the podium.
+    polygon([[-.55,-1.0],[.55,-1.0],[.54,.35],[.62,.55],[.45,.78],[.22,.82],[.14,.68],[-.14,.68],[-.22,.82],[-.45,.78],[-.62,.55],[-.54,.35]],knit,0,.30);
+    // Long sleeves hanging close to the body, down to the hem.
+    polygon([[-.60,.58],[-.76,.50],[-.82,-.78],[-.60,-.86],[-.52,-.20],[-.46,.45]],knit,0,.24);
+    polygon([[.60,.58],[.76,.50],[.82,-.78],[.60,-.86],[.52,-.20],[.46,.45]],knit,0,.24);
+    // Henley collar and neck opening.
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.16,.035,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1.15,1,.72);collar.position.set(0,.76,0);garment.add(collar);
+    const neck=new THREE.Mesh(new THREE.CircleGeometry(.13,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.74,0);garment.add(neck);
+    // Short centre placket with exactly 3 dark buttons.
+    polygon([[-.07,.66],[.07,.66],[.07,.32],[-.07,.32]],rib,.16,.02);
+    for(let y=.60;y>=.36;y-=.12){const b=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),buttonMat);b.position.set(0,y,.20);b.scale.z=.5;garment.add(b)}
+    // Ribbed hem and cuffs.
+    const hem=new THREE.Mesh(new THREE.BoxGeometry(1.08,.06,.36),rib);hem.position.set(0,-.97,0);garment.add(hem);
+    for(const side of [-1,1]){const cuff=new THREE.Mesh(new THREE.BoxGeometry(.24,.06,.30),rib);cuff.position.set(side*.71,-.82,0);cuff.rotation.z=side*-.05;garment.add(cuff)}
+    // Vertical rib lines on the chest so the knit reads in the viewer.
+    for(let x=-.4;x<=.4;x+=.1){const r=new THREE.Mesh(new THREE.BoxGeometry(.018,.62,.02),rib);r.position.set(x,-.05,.18);garment.add(r)}
     textLogo();
    }
    function fitModel(object){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z)||1;object.position.sub(center);object.scale.setScalar(2.25/max);object.position.y=.02;}
-   function setModel(url){currentUrl=url||'';if(!url){makeDefault();canvas.style.opacity='1';return}new GLTFLoader().load(url,gltf=>{if(url!==currentUrl)return;if(customRoot)garment.remove(customRoot);customRoot=gltf.scene;fitModel(customRoot);garment.add(customRoot);canvas.style.opacity='1'},undefined,()=>{makeDefault();canvas.style.opacity='1'})}
+   function setModel(url){currentUrl=url||'';if(!url){makeBlackHenley();canvas.style.opacity='1';return}new GLTFLoader().load(url,gltf=>{if(url!==currentUrl)return;if(customRoot)garment.remove(customRoot);customRoot=gltf.scene;fitModel(customRoot);garment.add(customRoot);canvas.style.opacity='1'},undefined,()=>{console.warn('3D model failed to load:',url);const pill=stage.querySelector('.nf-model-control');if(pill)pill.textContent='3D MODEL FAILED TO LOAD';makeBlackHenley();canvas.style.opacity='1'})}
    window.nfHero3d={setModel};setModel(canvas.dataset.modelUrl||'');
    const resize=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas.parentElement);resize();
    canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
