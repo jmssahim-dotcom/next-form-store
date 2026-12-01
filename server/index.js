@@ -122,7 +122,12 @@ app.get('/api/hero-product', requireDatabase, async (_req, res) => {
     console.error('Homepage product read:', error.message);
     return res.status(503).json({ error: 'Apply the homepage product database migration to enable this setting.' });
   }
-  res.json({ productId: data?.hero_product_id || null, modelUrl: data?.hero_model_url || null });
+  let imageUrl = '';
+  try {
+    const { data: imageData } = await supabase.from('storefront_settings').select('hero_image_url').eq('id', true).maybeSingle();
+    imageUrl = imageData?.hero_image_url || '';
+  } catch { imageUrl = ''; }
+  res.json({ productId: data?.hero_product_id || null, modelUrl: data?.hero_model_url || null, imageUrl });
 });
 
 app.get('/api/admin/hero-product', requireAdmin, async (_req, res) => {
@@ -131,12 +136,26 @@ app.get('/api/admin/hero-product', requireAdmin, async (_req, res) => {
     console.error('Admin homepage product read:', error.message);
     return res.status(503).json({ error: 'Apply the homepage product database migration to enable this setting.' });
   }
-  res.json({ productId: data?.hero_product_id || '', modelUrl: data?.hero_model_url || '' });
+  let imageUrl = '';
+  try {
+    const { data: imageData } = await supabase.from('storefront_settings').select('hero_image_url').eq('id', true).maybeSingle();
+    imageUrl = imageData?.hero_image_url || '';
+  } catch { imageUrl = ''; }
+  res.json({ productId: data?.hero_product_id || '', modelUrl: data?.hero_model_url || '', imageUrl });
 });
 
 app.put('/api/admin/hero-product', requireAdmin, async (req, res) => {
   const productId = typeof req.body?.productId === 'string' ? req.body.productId.trim() : '';
   const modelUrl = typeof req.body?.modelUrl === 'string' ? req.body.modelUrl.trim() : '';
+  const imageUrl = typeof req.body?.imageUrl === 'string' ? req.body.imageUrl.trim() : '';
+  if (imageUrl) {
+    let parsedImageUrl;
+    try { parsedImageUrl = new URL(imageUrl); } catch { return res.status(400).json({ error: 'Upload a valid hero photo first.' }); }
+    const expectedImageHost = new URL(process.env.SUPABASE_URL).host;
+    if (parsedImageUrl.protocol !== 'https:' || parsedImageUrl.host !== expectedImageHost || !parsedImageUrl.pathname.includes('/storage/v1/object/public/product-images/')) {
+      return res.status(400).json({ error: 'Choose a hero photo uploaded to the NEXT FORM photo library.' });
+    }
+  }
   if (modelUrl) {
     let parsedModelUrl;
     try { parsedModelUrl = new URL(modelUrl); } catch { return res.status(400).json({ error: 'Upload a valid 3D model first.' }); }
@@ -150,17 +169,34 @@ app.put('/api/admin/hero-product', requireAdmin, async (req, res) => {
     if (productError) return res.status(500).json({ error: 'Could not verify the selected product.' });
     if (!product) return res.status(400).json({ error: 'Choose an available product from the catalogue.' });
   }
-  const { data, error } = await supabase.from('storefront_settings').upsert({
+  let data;
+  let error;
+  let heroImageNeedsMigration = false;
+  ({ data, error } = await supabase.from('storefront_settings').upsert({
     id: true,
     hero_product_id: productId || null,
     hero_model_url: modelUrl || null,
+    hero_image_url: imageUrl || null,
     updated_at: new Date().toISOString()
-  }).select('hero_product_id,hero_model_url').single();
+  }).select('hero_product_id,hero_model_url,hero_image_url').single());
   if (error) {
-    console.error('Homepage product save:', error.message);
-    return res.status(503).json({ error: 'Could not save. Apply the homepage product database migration first.' });
+    // The hero_image_url column may not exist yet (migration not run).
+    // Retry without it so the product choice still saves.
+    const fallback = await supabase.from('storefront_settings').upsert({
+      id: true,
+      hero_product_id: productId || null,
+      hero_model_url: modelUrl || null,
+      updated_at: new Date().toISOString()
+    }).select('hero_product_id,hero_model_url').single();
+    if (fallback.error) {
+      console.error('Homepage product save:', fallback.error.message);
+      return res.status(503).json({ error: 'Could not save. Apply the homepage product database migration first.' });
+    }
+    data = fallback.data;
+    error = null;
+    heroImageNeedsMigration = !!imageUrl;
   }
-  res.json({ productId: data.hero_product_id || '', modelUrl: data.hero_model_url || '' });
+  res.json({ productId: data.hero_product_id || '', modelUrl: data.hero_model_url || '', imageUrl: heroImageNeedsMigration ? '' : (data.hero_image_url || ''), heroImageNeedsMigration });
 });
 
 app.post('/api/admin/upload-3d-model', requireAdmin, modelUpload.single('model'), async (req, res) => {
