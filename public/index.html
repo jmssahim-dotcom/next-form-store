@@ -1019,36 +1019,51 @@ body{background:#f5efe4;color:#203421}
    const rib=new THREE.MeshStandardMaterial({color:0x232323,roughness:.9,side:THREE.DoubleSide});
    const buttonMat=new THREE.MeshStandardMaterial({color:0x3d3d3d,roughness:.45,metalness:.15});
    function polygon(points,material,z=0,depth=.1){const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025});geo.translate(0,0,-depth/2);const m=new THREE.Mesh(geo,material);m.position.z=z;garment.add(m);return m}
-   function textLogo(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.clearRect(0,0,256,128);x.fillStyle='#f5f5f5';x.font='bold 76px Georgia';x.fillText('NF',22,88);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const mark=new THREE.Mesh(new THREE.PlaneGeometry(.27,.13),new THREE.MeshBasicMaterial({map,transparent:true,side:THREE.DoubleSide}));mark.position.set(-.20,.12,.295);mark.rotation.set(-.12,-.35,0);proceduralRoot.add(mark)}
+   function textLogo(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.clearRect(0,0,256,128);x.fillStyle='#f5f5f5';x.font='bold 76px Georgia';x.fillText('NF',22,88);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const mark=new THREE.Mesh(new THREE.PlaneGeometry(.27,.13),new THREE.MeshBasicMaterial({map,transparent:true,side:THREE.DoubleSide}));mark.position.set(-.20,.12,.29);mark.rotation.set(-.12,-.35,0);proceduralRoot.add(mark)}
    function makeBlackHenley(){garment.clear();customRoot=null;proceduralRoot=new THREE.Group();garment.add(proceduralRoot);
     // Rounded black ribbed Henley sweater — a solid of revolution, not
-    // flat panels: elliptical lathe torso, round tapered sleeves, so it
-    // reads as one garment from front, side and back.
-    const profile=[[0.44,-1.00],[0.45,-0.75],[0.46,-0.40],[0.48,-0.05],[0.46,0.30],[0.42,0.50],[0.34,0.65],[0.22,0.76],[0.17,0.80]].map(q=>new THREE.Vector2(q[0],q[1]));
-    const torso=new THREE.Mesh(new THREE.LatheGeometry(profile,48),knit);
+    // flat panels: elliptical lathe torso with a real shoulder slope and
+    // slight waist taper, and TRUE round tube sleeves that hang fully
+    // outboard of the torso (never buried in it) with rounded shoulder
+    // caps, so the sleeves read as tubes from front, side and back.
+    // Torso profile: hem -> waist (slight taper in from chest) -> chest
+    // -> shoulder line -> steep slope to the neck (NOT a domed bullet).
+    const profile=[[0.44,-1.00],[0.445,-0.80],[0.45,-0.55],[0.46,-0.25],[0.485,0.05],[0.49,0.25],[0.475,0.45],[0.42,0.60],[0.32,0.71],[0.22,0.78],[0.17,0.81]].map(q=>new THREE.Vector2(q[0],q[1]));
+    const torso=new THREE.Mesh(new THREE.LatheGeometry(profile,56),knit);
     torso.scale.z=.62;proceduralRoot.add(torso);
-    // Long sleeves: round tapered cylinders hanging close to the body.
+    // Long sleeves: round tapered tubes, fully visible beside the body.
+    // Each arm is upper tube + elbow sphere (smooth bend, no seam) +
+    // forearm tube + round cuff, with a shoulder sphere on top so there
+    // is no flat cap anywhere on the sleeve.
     for(const side of [-1,1]){
-     const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.155,.125,1.32,28),knit);
-     sleeve.position.set(side*.52,-.23,0);sleeve.rotation.z=side*.092;proceduralRoot.add(sleeve);
-     const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.132,.128,.10,28),rib);
-     cuff.position.set(side*.575,-.84,0);cuff.rotation.z=side*.092;proceduralRoot.add(cuff);
+     const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.165,28,20),knit);
+     shoulder.position.set(side*.56,.42,0);shoulder.scale.set(1,1.05,.85);proceduralRoot.add(shoulder);
+     const upper=new THREE.Mesh(new THREE.CylinderGeometry(.155,.14,.72,32),knit);
+     upper.position.set(side*.60,.08,0);upper.rotation.z=side*.08;proceduralRoot.add(upper);
+     const elbow=new THREE.Mesh(new THREE.SphereGeometry(.14,28,20),knit);
+     elbow.position.set(side*.625,-.26,.005);proceduralRoot.add(elbow);
+     const fore=new THREE.Mesh(new THREE.CylinderGeometry(.14,.125,.62,32),knit);
+     fore.position.set(side*.635,-.55,.005);fore.rotation.z=side*.05;proceduralRoot.add(fore);
+     const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.132,.13,.12,32),rib);
+     cuff.position.set(side*.645,-.86,.005);cuff.rotation.z=side*.05;proceduralRoot.add(cuff);
+     const cuffRing=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,10,32),rib);
+     cuffRing.rotation.x=Math.PI/2;cuffRing.position.set(side*.645,-.92,.005);proceduralRoot.add(cuffRing);
     }
     // Ribbed hem band following the torso ellipse.
-    const hem=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.09,48),rib);
+    const hem=new THREE.Mesh(new THREE.CylinderGeometry(.445,.445,.09,56),rib);
     hem.scale.z=.62;hem.position.set(0,-.96,0);proceduralRoot.add(hem);
     // Horizontal knit ribs around the torso.
-    for(const [y,r] of [[-.80,.452],[-.65,.455],[-.50,.46],[-.35,.462]]){
+    for(const [y,r] of [[-.80,.445],[-.65,.448],[-.50,.452],[-.35,.457]]){
      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.007,8,64),rib);
      ring.rotation.x=Math.PI/2;ring.scale.set(1,.62,1);ring.position.y=y;proceduralRoot.add(ring);
     }
     // Henley collar and neck opening.
-    const collar=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1.15,1,.72);collar.position.set(0,.79,0);proceduralRoot.add(collar);
-    const neck=new THREE.Mesh(new THREE.CircleGeometry(.15,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.77,0);proceduralRoot.add(neck);
-    // Short centre placket with exactly 3 dark buttons, proud of the chest.
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1.15,1,.72);collar.position.set(0,.80,0);proceduralRoot.add(collar);
+    const neck=new THREE.Mesh(new THREE.CircleGeometry(.15,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.78,0);proceduralRoot.add(neck);
+    // Short centre placket with exactly 3 dark buttons, proud of the curved chest.
     const placket=new THREE.Mesh(new THREE.BoxGeometry(.15,.36,.03),rib);
-    placket.position.set(0,.49,.245);placket.rotation.x=-.18;proceduralRoot.add(placket);
-    for(const [y,z] of [[.62,.228],[.49,.265],[.36,.284]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),buttonMat);b.position.set(0,y,z);b.scale.z=.5;proceduralRoot.add(b)}
+    placket.position.set(0,.49,.27);placket.rotation.x=-.18;proceduralRoot.add(placket);
+    for(const [y,z] of [[.62,.26],[.49,.295],[.36,.30]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),buttonMat);b.position.set(0,y,z);b.scale.z=.5;proceduralRoot.add(b)}
     textLogo();
    }
    function fitModel(object){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z)||1;object.position.sub(center);object.scale.setScalar(2.25/max);object.position.y=.02;}
