@@ -1026,40 +1026,53 @@ body{background:#f5efe4;color:#203421}
     // slight waist taper, and TRUE round tube sleeves that hang fully
     // outboard of the torso (never buried in it) with rounded shoulder
     // caps, so the sleeves read as tubes from front, side and back.
-    // Torso profile: hem -> waist (slight taper in from chest) -> chest
-    // -> shoulder line -> steep slope to the neck (NOT a domed bullet).
-    const profile=[[0.44,-1.00],[0.445,-0.80],[0.45,-0.55],[0.46,-0.25],[0.485,0.05],[0.49,0.25],[0.475,0.45],[0.42,0.60],[0.32,0.71],[0.22,0.78],[0.17,0.81]].map(q=>new THREE.Vector2(q[0],q[1]));
+    // Torso profile: straight vertical side (hem -> waist -> chest) with a
+    // VISIBLE waist taper (chest 0.50 vs hem 0.44), then a SHARP shoulder
+    // corner and a STRAIGHT angled slope to the neck — two straight
+    // segments with a kink, NOT a smooth semicircular dome. LatheGeometry
+    // joins profile points with straight segments, so the slope reads as
+    // a real sweater shoulder line from front, side and back.
+    const profile=[[0.44,-1.00],[0.44,-0.60],[0.46,-0.35],[0.50,-0.10],[0.50,0.20],[0.50,0.38],[0.38,0.55],[0.26,0.68],[0.17,0.72]].map(q=>new THREE.Vector2(q[0],q[1]));
     const torso=new THREE.Mesh(new THREE.LatheGeometry(profile,56),knit);
     torso.scale.z=.62;proceduralRoot.add(torso);
     // Long sleeves: round tapered tubes, fully visible beside the body.
     // Each arm is upper tube + elbow sphere (smooth bend, no seam) +
     // forearm tube + round cuff, with a shoulder sphere on top so there
     // is no flat cap anywhere on the sleeve.
+    // Sleeves JOINED to the torso: shoulder spheres and upper tubes sit
+    // far enough inboard that they OVERLAP the torso side (inner edge
+    // well inside the torso radius), so there is no visible gap/notch
+    // between arm and body at the shoulder — one continuous shoulder.
     for(const side of [-1,1]){
-     const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.165,28,20),knit);
-     shoulder.position.set(side*.56,.42,0);shoulder.scale.set(1,1.05,.85);proceduralRoot.add(shoulder);
+     const shoulder=new THREE.Mesh(new THREE.SphereGeometry(.19,28,20),knit);
+     shoulder.position.set(side*.50,.42,0);shoulder.scale.set(1,1.05,.85);proceduralRoot.add(shoulder);
      const upper=new THREE.Mesh(new THREE.CylinderGeometry(.155,.14,.72,32),knit);
-     upper.position.set(side*.60,.08,0);upper.rotation.z=side*.08;proceduralRoot.add(upper);
+     upper.position.set(side*.545,.08,0);upper.rotation.z=side*.06;proceduralRoot.add(upper);
      const elbow=new THREE.Mesh(new THREE.SphereGeometry(.14,28,20),knit);
-     elbow.position.set(side*.625,-.26,.005);proceduralRoot.add(elbow);
+     elbow.position.set(side*.565,-.26,.005);proceduralRoot.add(elbow);
      const fore=new THREE.Mesh(new THREE.CylinderGeometry(.14,.125,.62,32),knit);
-     fore.position.set(side*.635,-.55,.005);fore.rotation.z=side*.05;proceduralRoot.add(fore);
+     fore.position.set(side*.575,-.55,.005);fore.rotation.z=side*.05;proceduralRoot.add(fore);
      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.132,.13,.12,32),rib);
-     cuff.position.set(side*.645,-.86,.005);cuff.rotation.z=side*.05;proceduralRoot.add(cuff);
+     cuff.position.set(side*.585,-.86,.005);cuff.rotation.z=side*.05;proceduralRoot.add(cuff);
      const cuffRing=new THREE.Mesh(new THREE.TorusGeometry(.13,.012,10,32),rib);
-     cuffRing.rotation.x=Math.PI/2;cuffRing.position.set(side*.645,-.92,.005);proceduralRoot.add(cuffRing);
+     cuffRing.rotation.x=Math.PI/2;cuffRing.position.set(side*.585,-.92,.005);proceduralRoot.add(cuffRing);
     }
     // Ribbed hem band following the torso ellipse.
-    const hem=new THREE.Mesh(new THREE.CylinderGeometry(.445,.445,.09,56),rib);
+    const hem=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.09,56),rib);
     hem.scale.z=.62;hem.position.set(0,-.96,0);proceduralRoot.add(hem);
     // Horizontal knit ribs around the torso.
-    for(const [y,r] of [[-.80,.445],[-.65,.448],[-.50,.452],[-.35,.457]]){
+    for(const [y,r] of [[-.80,.44],[-.65,.44],[-.50,.45],[-.35,.46]]){
      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.007,8,64),rib);
      ring.rotation.x=Math.PI/2;ring.scale.set(1,.62,1);ring.position.y=y;proceduralRoot.add(ring);
     }
-    // Henley collar and neck opening.
-    const collar=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1.15,1,.72);collar.position.set(0,.80,0);proceduralRoot.add(collar);
-    const neck=new THREE.Mesh(new THREE.CircleGeometry(.15,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.78,0);proceduralRoot.add(neck);
+    // Shaped Henley collar: a RAISED band standing up around the neck
+    // (open cylinder + rim torus), visible from the front as a collar —
+    // not a thin flat disc. The dark disc sits lower inside as the
+    // neck-opening shadow.
+    const collarBand=new THREE.Mesh(new THREE.CylinderGeometry(.185,.205,.12,40,1,true),knitDark);
+    collarBand.scale.z=.72;collarBand.position.set(0,.78,0);proceduralRoot.add(collarBand);
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.185,.028,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1,.72,1);collar.position.set(0,.84,0);proceduralRoot.add(collar);
+    const neck=new THREE.Mesh(new THREE.CircleGeometry(.16,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.72,0);proceduralRoot.add(neck);
     // Short centre placket with exactly 3 dark buttons, proud of the curved chest.
     const placket=new THREE.Mesh(new THREE.BoxGeometry(.15,.36,.03),rib);
     placket.position.set(0,.49,.27);placket.rotation.x=-.18;proceduralRoot.add(placket);
