@@ -293,7 +293,7 @@ body{background:var(--nf-cream);color:#121212}
 .nf-benefits b{color:#d1ae74;font-size:22px;font-weight:400}
 .nf-edition{margin-top:43px;color:rgba(230,222,208,.45);font-size:8px;letter-spacing:.24em}
 .nf-product-showcase{position:relative;align-self:stretch;min-width:0;display:grid;place-items:center;isolation:isolate;overflow:hidden}
-.nf-product-showcase:before{content:"";position:absolute;width:68%;aspect-ratio:1;border:1px solid rgba(215,179,117,.48);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.018),0 0 0 64px rgba(255,255,255,.012),0 0 48px rgba(203,163,97,.10);animation:nfRingPulse 6s ease-in-out infinite}
+.nf-product-showcase:before{content:"";display:none;position:absolute;width:68%;aspect-ratio:1;border:1px solid rgba(215,179,117,.48);border-radius:50%;box-shadow:0 0 0 30px rgba(255,255,255,.018),0 0 0 64px rgba(255,255,255,.012),0 0 48px rgba(203,163,97,.10);animation:nfRingPulse 6s ease-in-out infinite}
 .nf-product-showcase:after{content:"";position:absolute;inset:4% 2%;background:radial-gradient(ellipse at 50% 40%,rgba(197,161,106,.16),transparent 65%);pointer-events:none;z-index:-1}
 .nf-product-orbit{position:absolute;width:80%;height:49%;border:1px solid rgba(210,171,110,.28);border-radius:50%;pointer-events:none}
 .nf-orbit-a{transform:rotate(-30deg);animation:nfOrbitTurn 28s linear infinite}
@@ -315,6 +315,30 @@ body{background:var(--nf-cream);color:#121212}
 .nf-collection-copy b{font-size:clamp(10px,.95vw,14px);letter-spacing:.06em}
 .nf-collection-copy small{font-size:11px;color:#d7b681;text-decoration:underline;text-underline-offset:5px}
 .nf-collection-copy i{font-style:normal;text-decoration:none;margin-left:7px}
+
+.nf-gallery{position:relative;z-index:3;width:min(84%,380px);margin-top:30px}
+.nf-gallery-frame{border:20px solid #111;border-radius:3px;background:#fff;box-shadow:0 26px 48px rgba(0,0,0,.32)}
+.nf-gallery-mat{padding:10px;background:#fff}
+.nf-gallery-view{position:relative;aspect-ratio:4/4.2;overflow:hidden;background:#fff}
+.nf-gallery-view #nfJacketFrame{width:100%;height:100%;object-fit:cover;filter:none;transition:transform .35s ease,object-position .35s ease}
+.nf-gallery-view #nfJacketFrame.gal-front{object-fit:contain;transform:none}
+.nf-gallery-view #nfJacketFrame.gal-side{object-position:78% 22%;transform:scale(1.9);transform-origin:78% 22%}
+.nf-gallery-view #nfJacketFrame.gal-back{object-position:22% 78%;transform:scale(1.9);transform-origin:22% 78%}
+.nf-gallery-view #nfJacketFrame.gal-detail{object-position:50% 6%;transform:scale(2.3);transform-origin:50% 6%}
+.nf-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.75);background:rgba(17,17,17,.55);color:#fff;font-size:20px;line-height:1;cursor:pointer;padding:0}
+.nf-gallery-prev{left:10px}
+.nf-gallery-next{right:10px}
+.nf-gallery-angle{position:absolute;top:10px;left:10px;z-index:5;background:rgba(17,17,17,.72);color:#f5efe4;font-size:9px;letter-spacing:.18em;padding:6px 10px;border-radius:999px}
+.nf-gallery .nf-podium{position:relative;left:auto;right:auto;bottom:auto;margin:-14px 2% 0;z-index:2}
+.nf-gallery-thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}
+.nf-gallery-thumb{padding:0 0 5px;border:2px solid rgba(32,52,33,.2);border-radius:6px;overflow:hidden;background:#fffaf1;cursor:pointer}
+.nf-gallery-thumb img{width:100%;height:52px;object-fit:cover;display:block;pointer-events:none;background:#fff}
+.nf-gallery-thumb img.gal-front{object-fit:contain}
+.nf-gallery-thumb img.gal-side{object-position:78% 22%;transform:scale(1.9);transform-origin:78% 22%}
+.nf-gallery-thumb img.gal-back{object-position:22% 78%;transform:scale(1.9);transform-origin:22% 78%}
+.nf-gallery-thumb img.gal-detail{object-position:50% 6%;transform:scale(2.3);transform-origin:50% 6%}
+.nf-gallery-thumb span{display:block;font-size:8px;letter-spacing:.14em;color:#5b5344;padding-top:5px;text-align:center}
+.nf-gallery-thumb.is-active{border-color:#111;box-shadow:0 0 0 1px #111}
 .nf-featured{background:var(--nf-cream);padding:34px 4vw 64px;color:#161514;border-top:1px solid #e0d8cc}
 .nf-featured-heading{display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:20px}
 .nf-featured-heading h2{font-family:Manrope,sans-serif;font-size:clamp(20px,2vw,27px);letter-spacing:.08em;text-align:center;margin:0;font-weight:700}
@@ -357,7 +381,8 @@ body{background:var(--nf-cream);color:#121212}
  .nf-hero-copy p{font-size:13px}
  .nf-benefits{margin-top:24px;gap:13px}
  .nf-edition{margin-top:23px}
- .nf-product-showcase{height:490px;min-height:440px}
+ .nf-product-showcase{height:auto;min-height:0;padding:56px 0 68px}
+ .nf-gallery{width:min(92%,400px);margin-top:18px}
  .nf-jacket-wrap{height:76%;width:90%}
  .nf-podium{bottom:11%}
  .nf-product-caption{bottom:10%}
@@ -496,12 +521,21 @@ body{background:#f5efe4;color:#203421}
         </div>
 
         <div class="nf-product-showcase" id="nfShowcase" aria-label="NEXT FORM featured product">
-          <div class="nf-product-orbit nf-orbit-a"></div>
-          <div class="nf-product-orbit nf-orbit-b"></div>
           <div class="nf-product-topline">NF / FEATURED PRODUCT <span id="nfHeroProductHint">CHOOSE IN ADMIN</span></div>
-          <div class="nf-podium"></div>
-          <div class="nf-jacket-wrap">
-            <img id="nfJacketFrame" src="/assets/nf-jacket-angle-1.webp" alt="NEXT FORM featured product" draggable="false">
+          <div class="nf-gallery">
+            <div class="nf-gallery-frame"><div class="nf-gallery-mat"><div class="nf-gallery-view">
+              <img id="nfJacketFrame" class="gal-front" src="/assets/nf-jacket-angle-1.webp" alt="NEXT FORM featured product" draggable="false">
+              <button class="nf-gallery-arrow nf-gallery-prev" type="button" aria-label="Previous photo" data-gallery-nav="-1">&#8249;</button>
+              <button class="nf-gallery-arrow nf-gallery-next" type="button" aria-label="Next photo" data-gallery-nav="1">&#8250;</button>
+              <div class="nf-gallery-angle" id="nfGalleryAngle">Front &mdash; 1 / 4</div>
+            </div></div></div>
+            <div class="nf-podium"></div>
+            <div class="nf-gallery-thumbs" id="nfGalleryThumbs">
+              <button type="button" class="nf-gallery-thumb is-active" data-angle="0" aria-pressed="true"><img class="gal-front" src="/assets/nf-jacket-angle-1.webp" alt="Front view"><span>Front</span></button>
+              <button type="button" class="nf-gallery-thumb" data-angle="1" aria-pressed="false"><img class="gal-side" src="/assets/nf-jacket-angle-1.webp" alt="Side view"><span>Side</span></button>
+              <button type="button" class="nf-gallery-thumb" data-angle="2" aria-pressed="false"><img class="gal-back" src="/assets/nf-jacket-angle-1.webp" alt="Back view"><span>Back</span></button>
+              <button type="button" class="nf-gallery-thumb" data-angle="3" aria-pressed="false"><img class="gal-detail" src="/assets/nf-jacket-angle-1.webp" alt="Detail view"><span>Detail</span></button>
+            </div>
           </div>
           <div class="nf-product-caption" id="nfProductCaption">NEXT FORM <small>FEATURED PRODUCT</small></div>
         </div>
@@ -559,15 +593,6 @@ body{background:#f5efe4;color:#203421}
         <div><label for="pColor">Colour / colour options</label><input id="pColor" placeholder="Black, Ivory, Charcoal"></div>
         <div><label for="pImage">Photo 1 · On model *</label><input id="pImage" type="text" required placeholder="Paste model photo URL, or upload below"></div>
         <div class="upload-field"><label for="pImageFile">Upload model photo</label><input id="pImageFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG or WebP · resized before upload.</small><img id="pImagePreview" class="image-preview hidden" alt="Model photo preview"></div>
-        <div class="upload-field">
-  <label for="pModelUrl">3D Model URL (.glb)</label>
-  <input
-    id="pModelUrl"
-    type="url"
-    placeholder="Paste your .glb model URL"
-  >
-  <small>Enter a publicly accessible GLB model URL.</small>
-</div>
         <div><label for="pImageNoModel">Photo 2 · Product only *</label><input id="pImageNoModel" type="text" required placeholder="Paste product-only photo URL, or upload below"></div>
         <div class="upload-field"><label for="pImageNoModelFile">Upload product-only photo</label><input id="pImageNoModelFile" type="file" accept="image/jpeg,image/png,image/webp"><small>Show the garment without a model.</small><img id="pImageNoModelPreview" class="image-preview hidden" alt="Product-only photo preview"></div>
         <div><label for="pDescription">Product details *</label><textarea id="pDescription" required placeholder="Fabric, fit, details and care..."></textarea></div>
@@ -604,13 +629,16 @@ body{background:#f5efe4;color:#203421}
     const money=n=>'৳'+Number(n||0).toLocaleString('en-BD');
     const read=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v??fallback}catch{return fallback}};
     let products=(()=>{const cached=read(KEY_PRODUCTS,null);if(!Array.isArray(cached)||!cached.length)return[];const demoIds=['nf-001','nf-002','nf-003','nf-004'];if(cached.every(p=>demoIds.includes(p.id)))return[];return cached})();
-    let cart=read(KEY_CART,[]),orders=read(KEY_ORDERS,[]),activeCategory='All',selectedProductSize={},heroProductId='',heroModelUrl='';
+    let cart=read(KEY_CART,[]),orders=read(KEY_ORDERS,[]),activeCategory='All',selectedProductSize={},heroProductId='';
     function write(key,val){localStorage.setItem(key,JSON.stringify(val))}
     function escapeHtml(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
     function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2300)}
      function productCard(p){const noModel=p.imageNoModel&&p.imageNoModel!==p.image;return `<article class="product-card"><div class="product-image" data-open-product="${escapeHtml(p.id)}"><img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)} on model" loading="lazy" onerror="this.style.opacity='.15'">${noModel?`<img class="product-no-model-image" src="${escapeHtml(p.imageNoModel)}" alt="${escapeHtml(p.name)} product only" loading="lazy" onerror="this.style.display='none'">`:''}<span class="tag">${p.stock>0?(p.featured?'Featured':'Available'):'Sold out'}</span><button class="quick-add" data-quick-add="${escapeHtml(p.id)}" ${p.stock<=0?'disabled':''}>${p.stock>0?'Quick view +':'Unavailable'}</button></div><div class="product-meta"><div class="product-meta-top"><div><h3>${escapeHtml(p.name)}</h3><div class="product-category">${escapeHtml(p.category)}</div></div><div class="price">${money(p.price)}${p.oldPrice>p.price?`<span class="old-price">${money(p.oldPrice)}</span>`:''}</div></div></div></article>`}
-    function renderHeroProduct(){const hero=products.find(p=>p.id===heroProductId)||products.filter(p=>p.featured===true&&p.stock>0).sort((a,b)=>(b.created||0)-(a.created||0))[0]||products[0];const image=document.getElementById('nfJacketFrame'),caption=document.getElementById('nfProductCaption'),hint=document.getElementById('nfHeroProductHint');if(!image)return;image.style.display='block';image.style.opacity='1';if(hero){image.src=hero.imageNoModel||hero.image;image.alt=hero.name+' product photo';if(caption)caption.innerHTML=`NEXT FORM <small>${escapeHtml(hero.name.toUpperCase())}</small>`;if(hint)hint.textContent=heroProductId?'ADMIN SELECTED PRODUCT':'LATEST FEATURED PRODUCT'}else{if(caption)caption.innerHTML='NEXT FORM <small>FEATURED PRODUCT</small>';if(hint)hint.textContent=productsError?'PRODUCTS UNAVAILABLE':(!productsLoaded?'LOADING…':'CHOOSE IN ADMIN')}}
-    function renderFeaturedProducts(){const featured=products.filter(p=>p.featured===true&&p.stock>0).sort((a,b)=>(b.created||0)-(a.created||0));const section=document.getElementById('featuredSection'),grid=document.getElementById('featuredGrid');section.classList.toggle('hidden',featured.length===0);grid.innerHTML=featured.length?featured.map(productCard).join(''):''}
+const NF_GALLERY_ANGLES=[{label:'Front',cls:'gal-front'},{label:'Side',cls:'gal-side'},{label:'Back',cls:'gal-back'},{label:'Detail',cls:'gal-detail'}];let nfGalleryIndex=0,nfGalleryPhoto='';
+    function nfSetGalleryAngle(index){const total=NF_GALLERY_ANGLES.length;nfGalleryIndex=((index%total)+total)%total;const angle=NF_GALLERY_ANGLES[nfGalleryIndex],main=document.getElementById('nfJacketFrame');if(main){main.classList.remove('gal-front','gal-side','gal-back','gal-detail');main.classList.add(angle.cls)}const label=document.getElementById('nfGalleryAngle');if(label)label.textContent=angle.label+' \u2014 '+(nfGalleryIndex+1)+' / '+total;document.querySelectorAll('#nfGalleryThumbs .nf-gallery-thumb').forEach((button,buttonIndex)=>{button.classList.toggle('is-active',buttonIndex===nfGalleryIndex);button.setAttribute('aria-pressed',buttonIndex===nfGalleryIndex?'true':'false')})}
+    function renderHeroProduct(){const hero=products.find(p=>p.id===heroProductId)||products.filter(p=>p.featured===true&&p.stock>0).sort((a,b)=>(b.created||0)-(a.created||0))[0]||products[0];const image=document.getElementById('nfJacketFrame'),caption=document.getElementById('nfProductCaption'),hint=document.getElementById('nfHeroProductHint');if(!image)return;image.style.display='block';image.style.opacity='1';if(hero){const photo=hero.imageNoModel||hero.image;if(photo&&photo!==nfGalleryPhoto){nfGalleryPhoto=photo;image.src=photo;document.querySelectorAll('#nfGalleryThumbs .nf-gallery-thumb img').forEach(thumb=>{thumb.src=photo});nfSetGalleryAngle(0)}image.alt=hero.name+' product photo';if(caption)caption.innerHTML=`NEXT FORM <small>${escapeHtml(hero.name.toUpperCase())}</small>`;if(hint)hint.textContent=heroProductId?'ADMIN SELECTED PRODUCT':'LATEST FEATURED PRODUCT'}else{if(caption)caption.innerHTML='NEXT FORM <small>FEATURED PRODUCT</small>';if(hint)hint.textContent=productsError?'PRODUCTS UNAVAILABLE':(!productsLoaded?'LOADING\u2026':'CHOOSE IN ADMIN')}}
+    document.querySelectorAll('#nfGalleryThumbs .nf-gallery-thumb').forEach(button=>{button.addEventListener('click',()=>nfSetGalleryAngle(Number(button.dataset.angle||0)))});
+    document.querySelectorAll('[data-gallery-nav]').forEach(button=>{button.addEventListener('click',()=>nfSetGalleryAngle(nfGalleryIndex+Number(button.dataset.galleryNav||1)))});
     function renderProducts(){if(!productsLoaded){const grid=document.getElementById('productGrid');if(grid)grid.innerHTML=productsError?'<div class="empty-state">Products could not be loaded. Please refresh the page.</div>':'<div class="empty-state">Loading the collection…</div>';const section=document.getElementById('featuredSection');if(section)section.classList.add('hidden');renderHeroProduct();return}const q=document.getElementById('searchInput').value.trim().toLowerCase(),sort=document.getElementById('sortSelect').value;let list=products.filter(p=>(activeCategory==='All'||p.category===activeCategory)&&(!q||(p.name+' '+p.category+' '+p.description).toLowerCase().includes(q)));if(sort==='low')list.sort((a,b)=>a.price-b.price);if(sort==='high')list.sort((a,b)=>b.price-a.price);if(sort==='new')list.sort((a,b)=>(b.created||0)-(a.created||0));if(sort==='featured')list.sort((a,b)=>(b.featured===true)-(a.featured===true));const grid=document.getElementById('productGrid');grid.innerHTML=list.length?list.map(productCard).join(''):'<div class="empty-state">No pieces found. Try another search or category.</div>';renderFeaturedProducts();renderHeroProduct();}
     function setCategory(cat){activeCategory=cat;document.querySelectorAll('.filter').forEach(b=>b.classList.toggle('active',b.dataset.category===cat));renderProducts()}
     function openProduct(id){
@@ -778,7 +806,7 @@ body{background:#f5efe4;color:#203421}
     function updateHeroProductPreview(){const select=document.getElementById('heroProductSelect'),preview=document.getElementById('heroProductPreview'),selected=products.find(p=>p.id===select.value);preview.textContent=selected?`Selected: ${selected.name} (${selected.category}).`:'No fixed product selected. The newest featured item appears automatically.'}
     function renderHeroProductOptions(){const select=document.getElementById('heroProductSelect');if(!select)return;select.innerHTML='<option value="">Use the newest featured product</option>'+products.map(p=>`<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} · ${escapeHtml(p.category)}</option>`).join('');select.value=heroProductId;updateHeroProductPreview()}
     document.getElementById('heroProductSelect').addEventListener('change',updateHeroProductPreview);
-    document.getElementById('heroProductForm').addEventListener('submit',async event=>{event.preventDefault();const button=document.getElementById('saveHeroProduct');button.disabled=true;button.textContent='Saving…';try{const saved=await nfApi('/api/admin/hero-product',{method:'PUT',body:JSON.stringify({productId:document.getElementById('heroProductSelect').value,modelUrl:heroModelUrl})});heroProductId=saved.productId||'';heroModelUrl=saved.modelUrl||'';renderHeroProduct();renderHeroProductOptions();toast('Homepage product saved')}catch(error){toast(error.message)}finally{button.disabled=false;button.textContent='Save homepage product'}});
+    document.getElementById('heroProductForm').addEventListener('submit',async event=>{event.preventDefault();const button=document.getElementById('saveHeroProduct');button.disabled=true;button.textContent='Saving…';try{const saved=await nfApi('/api/admin/hero-product',{method:'PUT',body:JSON.stringify({productId:document.getElementById('heroProductSelect').value})});heroProductId=saved.productId||'';renderHeroProduct();renderHeroProductOptions();toast('Homepage product saved')}catch(error){toast(error.message)}finally{button.disabled=false;button.textContent='Save homepage product'}});
     document.getElementById('socialLinksForm').addEventListener('submit',async event=>{
       event.preventDefault();const button=document.getElementById('saveSocialLinks');button.disabled=true;button.textContent='Saving…';
       try{
@@ -788,10 +816,10 @@ body{background:#f5efe4;color:#203421}
       }catch(error){toast(error.message)}
       finally{button.disabled=false;button.textContent='Save social links'}
     });
-    async function nfLoadProducts(){try{const response=await fetch('/api/products');if(!response.ok)throw new Error('Product API is not ready.');products=await response.json();productsLoaded=true;write(KEY_PRODUCTS,products);renderProducts()}catch(error){productsError=error.message||'Product API is not ready.';productsLoaded=false;renderProducts();return}try{const settings=await fetch('/api/hero-product');if(settings.ok){const data=await settings.json();heroProductId=data.productId||'';heroModelUrl=data.modelUrl||'';renderHeroProduct()}}catch(error){console.warn('Homepage showroom setting unavailable:',error.message)}}
+    async function nfLoadProducts(){try{const response=await fetch('/api/products');if(!response.ok)throw new Error('Product API is not ready.');products=await response.json();productsLoaded=true;write(KEY_PRODUCTS,products);renderProducts()}catch(error){productsError=error.message||'Product API is not ready.';productsLoaded=false;renderProducts();return}try{const settings=await fetch('/api/hero-product');if(settings.ok){const data=await settings.json();heroProductId=data.productId||'';renderHeroProduct()}}catch(error){console.warn('Homepage showroom setting unavailable:',error.message)}}
     async function nfLoadAdminData(){
       orders=await nfApi('/api/admin/orders');
-      const p=await nfApi('/api/products');products=p;try{const setting=await nfApi('/api/admin/hero-product');heroProductId=setting.productId||'';heroModelUrl=setting.modelUrl||''}catch(error){heroProductId='';heroModelUrl='';console.warn('Homepage showroom setting unavailable:',error.message)}renderProducts();renderAdmin();renderHeroProductOptions();
+      const p=await nfApi('/api/products');products=p;try{const setting=await nfApi('/api/admin/hero-product');heroProductId=setting.productId||'';}catch(error){heroProductId='';console.warn('Homepage showroom setting unavailable:',error.message)}renderProducts();renderAdmin();renderHeroProductOptions();
     }
     function nfOpenLogin(){document.getElementById('adminLoginError').textContent='';document.getElementById('adminPassword').value='';showModal('adminLoginModal')}
     async function nfOpenAdmin(){
