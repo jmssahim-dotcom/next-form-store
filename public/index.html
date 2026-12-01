@@ -1013,46 +1013,46 @@ body{background:#f5efe4;color:#203421}
    const rim=new THREE.DirectionalLight(0xffffff,3);rim.position.set(0,3,-4);scene.add(rim);
    const ground=new THREE.Mesh(new THREE.CylinderGeometry(1.05,1.1,.12,64),new THREE.MeshStandardMaterial({color:0xd8c29c,metalness:.22,roughness:.36}));ground.position.y=-1.27;scene.add(ground);
    const edge=new THREE.Mesh(new THREE.TorusGeometry(1.04,.012,8,72),new THREE.MeshStandardMaterial({color:0xd8b26e,metalness:.6,roughness:.28}));edge.rotation.x=Math.PI/2;edge.position.y=-1.19;scene.add(edge);
-   const garment=new THREE.Group();scene.add(garment);let customRoot=null,currentUrl='',dragging=false,lastX=0,frame=0;
+   const garment=new THREE.Group();scene.add(garment);let customRoot=null,proceduralRoot=null,currentUrl='',dragging=false,lastX=0,frame=0;
    const knit=new THREE.MeshStandardMaterial({color:0x161616,roughness:.95,side:THREE.DoubleSide});
    const knitDark=new THREE.MeshStandardMaterial({color:0x0b0b0b,roughness:.95,side:THREE.DoubleSide});
    const rib=new THREE.MeshStandardMaterial({color:0x232323,roughness:.9,side:THREE.DoubleSide});
    const buttonMat=new THREE.MeshStandardMaterial({color:0x3d3d3d,roughness:.45,metalness:.15});
    function polygon(points,material,z=0,depth=.1){const s=new THREE.Shape();s.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)s.lineTo(points[i][0],points[i][1]);s.closePath();const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:.025,bevelThickness:.025});geo.translate(0,0,-depth/2);const m=new THREE.Mesh(geo,material);m.position.z=z;garment.add(m);return m}
-   function textLogo(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.clearRect(0,0,256,128);x.fillStyle='#f5f5f5';x.font='bold 76px Georgia';x.fillText('NF',22,88);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const mark=new THREE.Mesh(new THREE.PlaneGeometry(.27,.13),new THREE.MeshBasicMaterial({map,transparent:true,side:THREE.DoubleSide}));mark.position.set(-.20,.12,.295);mark.rotation.set(-.12,-.35,0);garment.add(mark)}
-   function makeBlackHenley(){garment.clear();customRoot=null;
+   function textLogo(){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.clearRect(0,0,256,128);x.fillStyle='#f5f5f5';x.font='bold 76px Georgia';x.fillText('NF',22,88);const map=new THREE.CanvasTexture(c);map.colorSpace=THREE.SRGBColorSpace;const mark=new THREE.Mesh(new THREE.PlaneGeometry(.27,.13),new THREE.MeshBasicMaterial({map,transparent:true,side:THREE.DoubleSide}));mark.position.set(-.20,.12,.295);mark.rotation.set(-.12,-.35,0);proceduralRoot.add(mark)}
+   function makeBlackHenley(){garment.clear();customRoot=null;proceduralRoot=new THREE.Group();garment.add(proceduralRoot);
     // Rounded black ribbed Henley sweater — a solid of revolution, not
     // flat panels: elliptical lathe torso, round tapered sleeves, so it
     // reads as one garment from front, side and back.
     const profile=[[0.44,-1.00],[0.45,-0.75],[0.46,-0.40],[0.48,-0.05],[0.46,0.30],[0.42,0.50],[0.34,0.65],[0.22,0.76],[0.17,0.80]].map(q=>new THREE.Vector2(q[0],q[1]));
     const torso=new THREE.Mesh(new THREE.LatheGeometry(profile,48),knit);
-    torso.scale.z=.62;garment.add(torso);
+    torso.scale.z=.62;proceduralRoot.add(torso);
     // Long sleeves: round tapered cylinders hanging close to the body.
     for(const side of [-1,1]){
      const sleeve=new THREE.Mesh(new THREE.CylinderGeometry(.155,.125,1.32,28),knit);
-     sleeve.position.set(side*.52,-.23,0);sleeve.rotation.z=side*.092;garment.add(sleeve);
+     sleeve.position.set(side*.52,-.23,0);sleeve.rotation.z=side*.092;proceduralRoot.add(sleeve);
      const cuff=new THREE.Mesh(new THREE.CylinderGeometry(.132,.128,.10,28),rib);
-     cuff.position.set(side*.575,-.84,0);cuff.rotation.z=side*.092;garment.add(cuff);
+     cuff.position.set(side*.575,-.84,0);cuff.rotation.z=side*.092;proceduralRoot.add(cuff);
     }
     // Ribbed hem band following the torso ellipse.
     const hem=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.09,48),rib);
-    hem.scale.z=.62;hem.position.set(0,-.96,0);garment.add(hem);
+    hem.scale.z=.62;hem.position.set(0,-.96,0);proceduralRoot.add(hem);
     // Horizontal knit ribs around the torso.
     for(const [y,r] of [[-.80,.452],[-.65,.455],[-.50,.46],[-.35,.462]]){
      const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.007,8,64),rib);
-     ring.rotation.x=Math.PI/2;ring.scale.set(1,.62,1);ring.position.y=y;garment.add(ring);
+     ring.rotation.x=Math.PI/2;ring.scale.set(1,.62,1);ring.position.y=y;proceduralRoot.add(ring);
     }
     // Henley collar and neck opening.
-    const collar=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1.15,1,.72);collar.position.set(0,.79,0);garment.add(collar);
-    const neck=new THREE.Mesh(new THREE.CircleGeometry(.15,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.77,0);garment.add(neck);
+    const collar=new THREE.Mesh(new THREE.TorusGeometry(.17,.035,10,40),knitDark);collar.rotation.x=Math.PI/2;collar.scale.set(1.15,1,.72);collar.position.set(0,.79,0);proceduralRoot.add(collar);
+    const neck=new THREE.Mesh(new THREE.CircleGeometry(.15,32),knitDark);neck.rotation.x=-Math.PI/2;neck.position.set(0,.77,0);proceduralRoot.add(neck);
     // Short centre placket with exactly 3 dark buttons, proud of the chest.
     const placket=new THREE.Mesh(new THREE.BoxGeometry(.15,.36,.03),rib);
-    placket.position.set(0,.49,.245);placket.rotation.x=-.18;garment.add(placket);
-    for(const [y,z] of [[.62,.228],[.49,.265],[.36,.284]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),buttonMat);b.position.set(0,y,z);b.scale.z=.5;garment.add(b)}
+    placket.position.set(0,.49,.245);placket.rotation.x=-.18;proceduralRoot.add(placket);
+    for(const [y,z] of [[.62,.228],[.49,.265],[.36,.284]]){const b=new THREE.Mesh(new THREE.SphereGeometry(.028,14,10),buttonMat);b.position.set(0,y,z);b.scale.z=.5;proceduralRoot.add(b)}
     textLogo();
    }
    function fitModel(object){const box=new THREE.Box3().setFromObject(object),size=box.getSize(new THREE.Vector3()),center=box.getCenter(new THREE.Vector3()),max=Math.max(size.x,size.y,size.z)||1;object.position.sub(center);object.scale.setScalar(2.25/max);object.position.y=.02;}
-   function setModel(url){currentUrl=url||'';if(!url){makeBlackHenley();canvas.style.opacity='1';return}new GLTFLoader().load(url,gltf=>{if(url!==currentUrl)return;if(customRoot)garment.remove(customRoot);customRoot=gltf.scene;fitModel(customRoot);garment.add(customRoot);canvas.style.opacity='1'},undefined,()=>{console.warn('3D model failed to load:',url);const pill=stage.querySelector('.nf-model-control');if(pill)pill.textContent='3D MODEL FAILED TO LOAD';makeBlackHenley();canvas.style.opacity='1'})}
+   function setModel(url){currentUrl=url||'';if(!url){makeBlackHenley();canvas.style.opacity='1';return}new GLTFLoader().load(url,gltf=>{if(url!==currentUrl)return;if(proceduralRoot){garment.remove(proceduralRoot);proceduralRoot=null}if(customRoot)garment.remove(customRoot);customRoot=gltf.scene;fitModel(customRoot);garment.add(customRoot);canvas.style.opacity='1'},undefined,()=>{console.warn('3D model failed to load:',url);const pill=stage.querySelector('.nf-model-control');if(pill)pill.textContent='3D MODEL FAILED TO LOAD';makeBlackHenley();canvas.style.opacity='1'})}
    window.nfHero3d={setModel};setModel(canvas.dataset.modelUrl||'');
    const resize=()=>{const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;renderer.setSize(r.width,r.height,false);camera.aspect=r.width/r.height;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas.parentElement);resize();
    canvas.addEventListener('pointerdown',e=>{dragging=true;lastX=e.clientX;canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing'});
