@@ -816,7 +816,8 @@ const NF_GALLERY_ANGLES=[{label:'Front',cls:'gal-front'},{label:'Side',cls:'gal-
       }catch(error){toast(error.message)}
       finally{button.disabled=false;button.textContent='Save social links'}
     });
-    async function nfLoadProducts(){try{const response=await fetch('/api/products');if(!response.ok)throw new Error('Product API is not ready.');products=await response.json();productsLoaded=true;write(KEY_PRODUCTS,products);renderProducts()}catch(error){productsError=error.message||'Product API is not ready.';productsLoaded=false;renderProducts();return}try{const settings=await fetch('/api/hero-product');if(settings.ok){const data=await settings.json();heroProductId=data.productId||'';renderHeroProduct()}}catch(error){console.warn('Homepage showroom setting unavailable:',error.message)}}
+    async function nfFetchJson(url,attempts=6){const delays=[1500,2500,4000,6000,9000];let lastError=null;for(let attempt=0;attempt<attempts;attempt++){try{const response=await fetch(url);const type=response.headers.get('content-type')||'';if(!response.ok)throw new Error('Request failed with status '+response.status);if(!type.includes('application/json'))throw new Error('Backend is warming up');return await response.json()}catch(error){lastError=error;if(attempt<attempts-1)await new Promise(resolve=>setTimeout(resolve,delays[attempt]||9000))}}throw lastError}
+    async function nfLoadProducts(){try{products=await nfFetchJson('/api/products');productsLoaded=true;write(KEY_PRODUCTS,products);renderProducts()}catch(error){productsError=error.message||'Product API is not ready.';productsLoaded=false;renderProducts();return}try{const settings=await fetch('/api/hero-product');if(settings.ok){const data=await settings.json();heroProductId=data.productId||'';renderHeroProduct()}}catch(error){console.warn('Homepage showroom setting unavailable:',error.message)}}
     async function nfLoadAdminData(){
       orders=await nfApi('/api/admin/orders');
       const p=await nfApi('/api/products');products=p;try{const setting=await nfApi('/api/admin/hero-product');heroProductId=setting.productId||'';}catch(error){heroProductId='';console.warn('Homepage showroom setting unavailable:',error.message)}renderProducts();renderAdmin();renderHeroProductOptions();
@@ -877,12 +878,13 @@ const NF_GALLERY_ANGLES=[{label:'Front',cls:'gal-front'},{label:'Side',cls:'gal-
       }catch(err){toast(err.message)}finally{if(submit){submit.disabled=false;submit.innerHTML=`Continue securely · <span id="checkoutTotal">${money(cartTotal())}</span>`}}
     },true);
     async function nfInitialize(){
+      let configLoaded=false;
       try{
-        const response=await fetch('/api/config');if(!response.ok)throw new Error('API unavailable');nfConfig=await response.json();nfUpdateWhatsApp();await nfLoadPublicSocialLinks();
+        nfConfig=await nfFetchJson('/api/config');configLoaded=true;nfUpdateWhatsApp();await nfLoadPublicSocialLinks();
         const onlineOption=document.querySelector('#buyerPayment option[value="sslcommerz"]');if(onlineOption&&!nfConfig.onlinePaymentConfigured){onlineOption.disabled=true;onlineOption.textContent='Online payment (being configured)';document.getElementById('buyerPayment').value='cod';}
-        if(nfConfig.backendReady){await nfLoadProducts();}
-        else{productsError='Backend setup is still required before live orders and admin sign-in can work.';renderProducts();toast('Backend setup is still required before live orders and admin sign-in can work.');}
-      }catch(err){console.warn('NEXT FORM backend not connected:',err.message);nfConfig={backendReady:false,whatsappPhone:''};nfUpdateWhatsApp();productsError='The store backend is not connected. Please refresh the page.';renderProducts();}
+      }catch(err){console.warn('NEXT FORM backend not connected:',err.message);nfConfig={backendReady:false,whatsappPhone:''};nfUpdateWhatsApp();}
+      if(nfConfig.backendReady||!configLoaded){await nfLoadProducts();}
+      else{productsError='Backend setup is still required before live orders and admin sign-in can work.';renderProducts();toast('Backend setup is still required before live orders and admin sign-in can work.');}
       const payment=new URLSearchParams(location.search).get('payment');if(payment){if(payment==='success'){cart=[];write(KEY_CART,cart);renderCartCount();try{await nfLoadProducts()}catch{}}const message=payment==='success'?'Payment validated. Thank you for shopping with NEXT FORM.':payment==='review'?'Payment received and placed under manual verification.':payment==='failed'?'Payment failed. You can try again.':payment==='cancelled'?'Payment was cancelled.':'Payment is not confirmed yet. Please contact the store.';toast(message);history.replaceState({},'',location.pathname)}
     }
 
